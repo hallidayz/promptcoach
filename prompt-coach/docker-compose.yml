@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  prompt-coach:
+    build: .
+    container_name: checkalt-prompt-coach
+    restart: unless-stopped
+    ports:
+      - "3000:3000"          # Change left side to expose on a different host port
+    environment:
+      # ── Required ──────────────────────────────────────────────────
+      # Set this in a .env file alongside this docker-compose.yml
+      # NEVER hardcode the key here — use the .env file or your secret manager
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+
+      # ── Optional: restrict to internal IP range ───────────────────
+      # - ALLOWED_IP_PREFIX=10.0.
+
+      # ── Optional: shared password for access ─────────────────────
+      # - ACCESS_PASSWORD=${ACCESS_PASSWORD}
+
+      # ── Optional: app URL shown in footer ────────────────────────
+      # - APP_URL=https://tools.checkalt.internal/prompt-coach
+
+    # Health check — container restarts if the app stops responding
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout:  10s
+      retries:  3
+
+# To deploy:
+#   1. Copy .env.example to .env and fill in ANTHROPIC_API_KEY
+#   2. docker compose up -d --build
+#   3. App is live at http://your-server:3000
